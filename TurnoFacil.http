@@ -1,0 +1,225 @@
+# =====================================================================
+# Peticiones de prueba de TurnoFácil
+# Se ejecutan desde Visual Studio (clic en "Enviar solicitud" arriba de
+# cada una) o desde VS Code con la extensión REST Client.
+# Primero levantar la API (perfil http). Los IDs corresponden a la
+# sección 15 de docs/01-planificacion.md.
+#
+# Ajustar estas variables con los Id reales que devuelve cada alta
+# y con una fecha futura dentro de la semana próxima.
+# =====================================================================
+
+@host = http://localhost:5298
+@clienteId = 1
+@profesionalId = 1
+@otroProfesionalId = 2
+@turnoId = 1
+@fecha = 2026-12-03
+
+### ---------------- CLIENTES ----------------
+
+### C01 Alta válida → 201 Created (con header Location)
+POST {{host}}/api/clientes
+Content-Type: application/json
+
+{
+  "nombre": "Juan",
+  "apellido": "Pérez",
+  "dni": "30111222",
+  "telefono": "351 555-1234",
+  "email": "juan@mail.com"
+}
+
+### C02 Sin nombre → 400 "El nombre es obligatorio."
+POST {{host}}/api/clientes
+Content-Type: application/json
+
+{ "apellido": "Gómez", "dni": "30111333", "telefono": "3515551234" }
+
+### C03-C06 DNI, teléfono y email inválidos → 400 con los 3 errores
+POST {{host}}/api/clientes
+Content-Type: application/json
+
+{ "nombre": "Ana", "apellido": "Gómez", "dni": "12ab", "telefono": "abc", "email": "ana@" }
+
+### C04 DNI repetido → 409 Conflict
+POST {{host}}/api/clientes
+Content-Type: application/json
+
+{ "nombre": "Otro", "apellido": "Cliente", "dni": "30111222", "telefono": "3515551234" }
+
+### C07 Listar todos → 200 (ordenados por apellido)
+GET {{host}}/api/clientes
+
+### C08 Buscar por nombre o apellido → 200
+GET {{host}}/api/clientes?busqueda=pérez
+
+### C09 Buscar por DNI → 200
+GET {{host}}/api/clientes?busqueda=3011
+
+### Consultar por Id → 200
+GET {{host}}/api/clientes/{{clienteId}}
+
+### C10 Id inexistente → 404
+GET {{host}}/api/clientes/999
+
+### C11 Modificar → 200
+PUT {{host}}/api/clientes/{{clienteId}}
+Content-Type: application/json
+
+{ "nombre": "Juan", "apellido": "Pérez", "dni": "30111222", "telefono": "351 999-0000", "email": "juan@mail.com" }
+
+### C13 / C14 Eliminar → 204 sin turnos, 409 si tiene turnos
+DELETE {{host}}/api/clientes/{{clienteId}}
+
+### ---------------- PROFESIONALES ----------------
+
+### P01 Alta → 201
+POST {{host}}/api/profesionales
+Content-Type: application/json
+
+{ "nombre": "Ana", "apellido": "López", "especialidad": "Colorista" }
+
+### Segundo profesional (para las pruebas de turnos)
+POST {{host}}/api/profesionales
+Content-Type: application/json
+
+{ "nombre": "Bruno", "apellido": "Díaz", "especialidad": "Barbería" }
+
+### P02 Sin especialidad → 400
+POST {{host}}/api/profesionales
+Content-Type: application/json
+
+{ "nombre": "Carla", "apellido": "Ruiz" }
+
+### P03 Listar → 200
+GET {{host}}/api/profesionales
+
+### P04 Modificar → 200
+PUT {{host}}/api/profesionales/{{profesionalId}}
+Content-Type: application/json
+
+{ "nombre": "Ana", "apellido": "López", "especialidad": "Color y mechas" }
+
+### P05 / P06 Eliminar → 204 sin turnos, 409 si tiene turnos
+DELETE {{host}}/api/profesionales/{{profesionalId}}
+
+### ---------------- TURNOS ----------------
+
+### T01 Alta válida a las 10:00 → 201, estado Pendiente
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "10:00" }
+
+### T07 Mismo profesional, misma hora → 409
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "10:00" }
+
+### T08 Superposición parcial (10:30) → 409
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "10:30" }
+
+### T10 Turno contiguo (11:00) → 201
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "11:00" }
+
+### T11 Misma hora con otro profesional → 201
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{otroProfesionalId}}, "fecha": "{{fecha}}", "hora": "10:00" }
+
+### T02 Cliente inexistente → 400
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": 999, "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "15:00" }
+
+### T04 Fecha pasada → 400
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{profesionalId}}, "fecha": "2020-01-10", "hora": "15:00" }
+
+### T06 Fuera del horario de atención → 400
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": {{clienteId}}, "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "22:00" }
+
+### R1 Cuerpo vacío → 400 con los 4 errores
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{}
+
+### Listar todos → 200
+GET {{host}}/api/turnos
+
+### T21-T24 Filtros (fecha, profesional, estado; se pueden combinar)
+GET {{host}}/api/turnos?fecha={{fecha}}&profesionalId={{profesionalId}}&estado=Pendiente
+
+### Consultar por Id → 200 / 404
+GET {{host}}/api/turnos/{{turnoId}}
+
+### T13 Reprogramar a un horario libre → 200
+PUT {{host}}/api/turnos/{{turnoId}}
+Content-Type: application/json
+
+{ "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "16:00" }
+
+### T14 Reprogramar a un horario ocupado → 409
+PUT {{host}}/api/turnos/{{turnoId}}
+Content-Type: application/json
+
+{ "profesionalId": {{profesionalId}}, "fecha": "{{fecha}}", "hora": "11:30" }
+
+### T17 Confirmar → 200
+PUT {{host}}/api/turnos/{{turnoId}}/estado
+Content-Type: application/json
+
+{ "estado": "Confirmado" }
+
+### T17 Finalizar → 200 (solo desde Confirmado)
+PUT {{host}}/api/turnos/{{turnoId}}/estado
+Content-Type: application/json
+
+{ "estado": "Finalizado" }
+
+### T12 Cancelar → 200 (libera el horario)
+PUT {{host}}/api/turnos/{{turnoId}}/estado
+Content-Type: application/json
+
+{ "estado": "Cancelado" }
+
+### T20 Estado inválido → 400
+PUT {{host}}/api/turnos/{{turnoId}}/estado
+Content-Type: application/json
+
+{ "estado": "Otro" }
+
+### T25 Eliminar → 204
+DELETE {{host}}/api/turnos/{{turnoId}}
+
+### ---------------- DASHBOARD ----------------
+
+### D01 Resumen → 200
+GET {{host}}/api/dashboard
+
+### ---------------- ERRORES DE FORMATO ----------------
+
+### H01 Tipo incorrecto → 400 "El campo 'clienteId' tiene un valor con formato inválido."
+POST {{host}}/api/turnos
+Content-Type: application/json
+
+{ "clienteId": "abc", "profesionalId": 1, "fecha": "{{fecha}}", "hora": "10:00" }
+
+### H04 Fecha inválida en el filtro → 400
+GET {{host}}/api/turnos?fecha=abc

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · TurnoFácil</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- ===== Menú lateral (igual en las 4 pantallas) ===== -->
+    <aside class="sidebar">
+      <a class="marca" href="index.html">
+        <img src="img/logo.svg" alt="" width="36" height="36">
+        <span>Turno<strong>Fácil</strong></span>
+      </a>
+      <nav class="menu" aria-label="Menú principal">
+        <a class="menu-item activo" href="index.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          Inicio
+        </a>
+        <a class="menu-item" href="clientes.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg>
+          Clientes
+        </a>
+        <a class="menu-item" href="profesionales.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 15.8 19 4"/><path d="M15.8 15.8 5 4"/></svg>
+          Profesionales
+        </a>
+        <a class="menu-item" href="turnos.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18"/><path d="M8 2.5v4M16 2.5v4"/></svg>
+          Turnos
+        </a>
+      </nav>
+      <div class="sidebar-pie">Gestión de turnos · Recepción</div>
+    </aside>
+
+    <!-- ===== Contenido ===== -->
+    <main class="contenido">
+      <header class="encabezado">
+        <div>
+          <h1>Inicio</h1>
+          <p class="subtitulo" id="fecha-actual"></p>
+        </div>
+        <a class="btn btn-primario" href="turnos.html?nuevo=1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo turno
+        </a>
+      </header>
+
+      <section class="indicadores" aria-label="Resumen">
+        <article class="tarjeta indicador destacado">
+          <span class="indicador-etiqueta">
+            <span class="indicador-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            Turnos de hoy
+          </span>
+          <span class="indicador-valor" id="turnos-hoy">–</span>
+        </article>
+        <article class="tarjeta indicador">
+          <span class="indicador-etiqueta">
+            <span class="indicador-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7.5 3c0 4.5 9 4.5 9 9s-9 4.5-9 9"/><path d="M16.5 3c0 4.5-9 4.5-9 9s9 4.5 9 9"/></svg></span>
+            Pendientes
+          </span>
+          <span class="indicador-valor" id="turnos-pendientes">–</span>
+        </article>
+        <article class="tarjeta indicador">
+          <span class="indicador-etiqueta">
+            <span class="indicador-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg></span>
+            Confirmados
+          </span>
+          <span class="indicador-valor" id="turnos-confirmados">–</span>
+        </article>
+        <article class="tarjeta indicador">
+          <span class="indicador-etiqueta">
+            <span class="indicador-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span>
+            Clientes
+          </span>
+          <span class="indicador-valor" id="total-clientes">–</span>
+        </article>
+        <article class="tarjeta indicador">
+          <span class="indicador-etiqueta">
+            <span class="indicador-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 15.8 19 4"/><path d="M15.8 15.8 5 4"/></svg></span>
+            Profesionales
+          </span>
+          <span class="indicador-valor" id="total-profesionales">–</span>
+        </article>
+      </section>
+
+      <section class="tarjeta">
+        <div class="tarjeta-encabezado">
+          <h2>Próximos turnos</h2>
+          <a class="btn btn-texto" href="turnos.html">Ver todos los turnos →</a>
+        </div>
+        <div class="tabla-contenedor">
+          <table class="tabla" id="tabla-proximos">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Cliente</th>
+                <th>Profesional</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

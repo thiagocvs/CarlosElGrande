@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turnos · TurnoFácil</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- ===== Menú lateral (igual en las 4 pantallas) ===== -->
+    <aside class="sidebar">
+      <a class="marca" href="index.html">
+        <img src="img/logo.svg" alt="" width="36" height="36">
+        <span>Turno<strong>Fácil</strong></span>
+      </a>
+      <nav class="menu" aria-label="Menú principal">
+        <a class="menu-item" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          Inicio
+        </a>
+        <a class="menu-item" href="clientes.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg>
+          Clientes
+        </a>
+        <a class="menu-item" href="profesionales.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 15.8 19 4"/><path d="M15.8 15.8 5 4"/></svg>
+          Profesionales
+        </a>
+        <a class="menu-item activo" href="turnos.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18"/><path d="M8 2.5v4M16 2.5v4"/></svg>
+          Turnos
+        </a>
+      </nav>
+      <div class="sidebar-pie">Gestión de turnos · Recepción</div>
+    </aside>
+
+    <main class="contenido">
+      <header class="encabezado">
+        <div>
+          <h1>Turnos</h1>
+          <p class="subtitulo">Cada turno dura 60 minutos. Horario de atención: 09:00 a 20:00.</p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btn-nuevo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo turno
+        </button>
+      </header>
+
+      <section class="tarjeta">
+        <form class="barra" id="filtros" aria-label="Filtros de turnos">
+          <div class="filtro">
+            <label for="filtro-fecha">Fecha</label>
+            <input type="date" id="filtro-fecha" name="fecha">
+          </div>
+          <div class="filtro">
+            <label for="filtro-profesional">Profesional</label>
+            <select id="filtro-profesional" name="profesionalId">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="filtro">
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado" name="estado">
+              <option value="">Todos</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Confirmado">Confirmado</option>
+              <option value="Cancelado">Cancelado</option>
+              <option value="Finalizado">Finalizado</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-secundario" id="btn-hoy">Hoy</button>
+          <button type="reset" class="btn btn-texto" id="btn-limpiar">Limpiar filtros</button>
+          <span class="contador" id="contador"></span>
+        </form>
+        <div class="tabla-contenedor">
+          <table class="tabla" id="tabla-turnos">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Cliente</th>
+                <th>Profesional</th>
+                <th>Estado</th>
+                <th class="col-acciones">Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== Formulario de alta y reprogramación ===== -->
+  <dialog class="modal" id="modal-turno" aria-labelledby="titulo-modal-turno">
+    <form class="formulario" id="form-turno" novalidate>
+      <div class="modal-encabezado">
+        <h2 id="titulo-modal-turno">Nuevo turno</h2>
+        <button type="button" class="modal-cerrar" data-cerrar aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="modal-cuerpo formulario">
+        <div class="form-alerta" role="alert"></div>
+
+        <!-- En el alta se elige el cliente; al reprogramar se muestra fijo (decisión D13). -->
+        <div class="campo" id="campo-cliente">
+          <label for="turno-cliente">Cliente</label>
+          <select id="turno-cliente" name="clienteId" required>
+            <option value="">Seleccioná un cliente</option>
+          </select>
+          <small class="campo-error" data-error-de="clienteId"></small>
+        </div>
+        <div class="campo" id="campo-cliente-fijo" hidden>
+          <span class="campo-ayuda">Cliente</span>
+          <div class="dato-fijo" id="cliente-fijo"></div>
+        </div>
+
+        <div class="campo">
+          <label for="turno-profesional">Profesional</label>
+          <select id="turno-profesional" name="profesionalId" required>
+            <option value="">Seleccioná un profesional</option>
+          </select>
+          <small class="campo-error" data-error-de="profesionalId"></small>
+        </div>
+
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="turno-fecha">Fecha</label>
+            <input type="date" id="turno-fecha" name="fecha" required>
+            <small class="campo-error" data-error-de="fecha"></small>
+          </div>
+          <div class="campo">
+            <label for="turno-hora">Hora de inicio</label>
+            <input type="time" id="turno-hora" name="hora" min="09:00" max="19:00" required>
+            <small class="campo-error" data-error-de="hora"></small>
+          </div>
+        </div>
+
+        <p class="nota">El turno dura 60 minutos. El sistema verifica que el profesional no tenga otro turno en ese horario.</p>
+      </div>
+
+      <div class="modal-pie">
+        <button type="button" class="btn btn-secundario" data-cerrar>Volver</button>
+        <button type="submit" class="btn btn-primario" id="btn-guardar">Guardar turno</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/turnos.js"></script>
+</body>
+</html>
